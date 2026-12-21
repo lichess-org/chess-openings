@@ -233,6 +233,7 @@ C20	King's Pawn Game: Napoleon Attack	1. e4 e5 2. Qf3
 C20	King's Pawn Game: Philidor Gambit	1. e4 e5 2. d4 d6 3. dxe5 Bd7
 C20	King's Pawn Game: Tortoise Opening	1. e4 e5 2. Bd3
 C20	King's Pawn Game: Wayward Queen Attack	1. e4 e5 2. Qh5
+C20	King's Pawn Game: Wayward Queen Attack, Early Queen Gambit	1. e4 e5 2. Qh5 Bc5 3. Qxe5+ Be7 4. Qxg7 Bc5 5. Qxh8 Qh4 6. Qxg8+ Ke7 7. Qxc8 Qxf2+ 8. Kd1 Qxf1#
 C20	King's Pawn Game: Wayward Queen Attack, Kiddie Countergambit	1. e4 e5 2. Qh5 Nf6
 C20	King's Pawn Game: Wayward Queen Attack, Mellon Gambit	1. e4 e5 2. Qh5 Nc6 3. Bc4 Nh6 4. d3 g6 5. Qf3 f6 6. Ne2 d5
 C20	King's Pawn Game: Weber Gambit	1. e4 e5 2. d3 d5 3. exd5 c6 4. dxc6 Nxc6
