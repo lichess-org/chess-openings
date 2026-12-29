@@ -20,6 +20,8 @@ ECO_REGEX = re.compile(r"^[A-E]\d\d\Z")
 
 INVALID_SPACE = re.compile(r"\s{2,}|^\s|\s\Z|\s,")
 
+INVALID_CHARACTER = re.compile(r"[\u2013\u2014\u2015\u2012\u2011\u00AD\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u2028\u2029\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000\u2018\u2019\u201C\u201D\u2039\u203A\u00AB\u00BB]")
+
 INVALID_WITH = re.compile(r"[^,:]\swith\b")
 
 
@@ -50,22 +52,27 @@ def main(f: TextIO, reporter: Reporter, by_epd: Dict[str, List[str]], shortest_b
         cols = line.rstrip("\n").split("\t")
 
         if len(cols) != 3:
-            reporter.error(lno, f"expected 3 columns, got {len(cols)}")
+            reporter.error(lno, f"expected 3 tab-separated columns, got {len(cols)}")
             continue
 
         if lno == 1:
             if cols != ["eco", "name", "pgn"]:
-                reporter.error(lno, f"expected eco, name, pgn")
+                reporter.error(lno, "expected columns to be: eco, name, pgn")
             continue
 
         eco, name, pgn = cols
 
         if not ECO_REGEX.match(eco):
-            reporter.error(lno, f"invalid eco")
+            reporter.error(lno, "invalid eco")
             continue
 
         if INVALID_SPACE.search(name):
-            reporter.error(lno, f"invalid whitespace in name")
+            reporter.error(lno, "invalid whitespace in name")
+            continue
+
+        invalid_character = INVALID_CHARACTER.search(name)
+        if invalid_character:
+            reporter.error(lno, f"invalid character in name: {invalid_character.group()!r} (U+{ord(invalid_character.group()):04X})")
             continue
 
         try:
@@ -75,7 +82,7 @@ def main(f: TextIO, reporter: Reporter, by_epd: Dict[str, List[str]], shortest_b
             continue
 
         if not board:
-            reporter.error(lno, f"Empty pgn")
+            reporter.error(lno, "empty pgn")
             continue
 
         allowed_lowers = ["with", "de", "der", "del", "von", "and"]
@@ -83,12 +90,11 @@ def main(f: TextIO, reporter: Reporter, by_epd: Dict[str, List[str]], shortest_b
             reporter.warning(lno, f"{name!r} word(s) beginning with lowercase letters")
 
         if INVALID_WITH.search(name):
-            reporter.warning(lno, f"'with' not separated with ',' or ':'")
+            reporter.warning(lno, "'with' not separated with ',' or ':'")
 
         for blacklisted in ["refused"]:
             if blacklisted in name.lower():
                 reporter.warning(lno, f"blacklisted word ({blacklisted!r} in {name!r})")
-
 
         if shortest_by_name.get(name, -1) == len(board.move_stack):
             reporter.warning(lno, f"{name!r} does not have a unique shortest line")
@@ -97,7 +103,11 @@ def main(f: TextIO, reporter: Reporter, by_epd: Dict[str, List[str]], shortest_b
         except KeyError:
             shortest_by_name[name] = len(board.move_stack)
 
-        clean_pgn = chess.Board().variation_san(board.move_stack)
+        try:
+            clean_pgn = chess.Board().variation_san(board.move_stack)
+        except chess.IllegalMoveError as err:
+            reporter.error(lno, f"{err}")
+            continue
         if clean_pgn != pgn:
             reporter.error(lno, f"unclean pgn: expected {clean_pgn!r}, got {pgn!r}")
 
